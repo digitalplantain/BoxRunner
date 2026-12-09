@@ -1,0 +1,54 @@
+name: SingBox WL Matcher
+
+on:
+  schedule:
+    # Запускается каждые 30 минут со сдвигом на 15 мин от основного скрипта
+    - cron: '15,45 * * * *'
+  workflow_dispatch:
+
+# Общая группа с основным SingBox Proxy Updater V2:
+# если основной прогон ещё идёт, этот запуск дождётся его завершения,
+# чтобы не перезаписать ru_proxies_history.json и proxies_db.b64.
+concurrency:
+  group: singbox-proxy-updater
+  cancel-in-progress: false
+
+jobs:
+  run-whitelist-match:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+          cache: 'pip'
+
+      - name: Cache GeoIP Databases
+        uses: actions/cache@v4
+        with:
+          path: geo_dbs
+          key: geoip-mmdb-v1
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run WL Matcher (CIDR)
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          GIST_ID: ${{ secrets.GIST_ID }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          PROJ_ID: ${{ secrets.PROJ_ID }}
+        run: python awl.py
+
+      - name: Generate Clash YAML profile
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          GIST_ID: ${{ secrets.GIST_ID }}
+        run: python generate_clash_yaml.py
