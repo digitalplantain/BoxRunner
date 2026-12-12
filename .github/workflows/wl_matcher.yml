@@ -2,8 +2,7 @@ name: SingBox WL Matcher
 
 on:
   schedule:
-    # Запускается каждые 30 минут со сдвигом на 15 мин от основного скрипта
-    - cron: '15,45 * * * *'
+    - cron: '*/10 * * * *'
   workflow_dispatch:
 
 # Общая группа с основным SingBox Proxy Updater V2:
@@ -46,9 +45,3 @@ jobs:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           PROJ_ID: ${{ secrets.PROJ_ID }}
         run: python awl.py
-
-      - name: Generate Clash YAML profile
-        env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN }}
-          GIST_ID: ${{ secrets.GIST_ID }}
-        run: python generate_clash_yaml.py
