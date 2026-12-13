@@ -2,7 +2,8 @@ name: SingBox WL Matcher
 
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    # Запуск каждые 10 минут, но со смещением (3, 13, 23, 33, 43, 53)
+    - cron: '3,13,23,33,43,53 * * * *'
   workflow_dispatch:
 
 # Общая группа с основным SingBox Proxy Updater V2:
