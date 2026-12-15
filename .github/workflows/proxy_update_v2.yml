@@ -37,8 +37,6 @@ jobs:
           path: |
             bad_reputation_cache.txt
             reputation_last_update.txt
-          # Новый ключ сохраняет состояние текущего запуска; restore-keys берёт
-          # последнее доступное. Сам скрипт использует кэш не более 24 часов.
           key: reputation-lists-${{ github.run_id }}
           restore-keys: |
             reputation-lists-
@@ -108,4 +106,5 @@ jobs:
           GIST_ID: ${{ secrets.GIST_ID }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           PROJ_ID: ${{ secrets.PROJ_ID }}
+          IP2PROXY_TOKEN: ${{ secrets.IP2PROXY_TOKEN }}
         run: python main_v2.py
